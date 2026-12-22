@@ -120,7 +120,7 @@ static void handle_click(sd_bus *bus, const char *dest, const char *btn)
 	switch (btn[0]) {
 	case '1': method = "PlayPause"; break;
 	case '2':
-		system("st -e tmux new-session -A -s spotify spotify_player");
+		system("${TERMINAL:-st} -e tmux new-session -A -s spotify spotify_player");
 		return;
 	case '3': /* fall through */
 	case '4': method = "Next"; break;

@@ -8,7 +8,7 @@
 case "$BLOCK_BUTTON" in
 	1) notify-send "Disk Usage" "$(df -h --output=target,size,used,avail,pcent -x tmpfs -x devtmpfs | head -n 10)" ;;
 	# limpar-disco asks about ncdu itself; wait so the final report stays visible
-	3) st -e tmux new-session -A -s limpar-disco sh -c 'limpar-disco; printf "\nEnter para fechar"; read -r _' ;;
+	3) ${TERMINAL:-st} -e tmux new-session -A -s limpar-disco sh -c 'limpar-disco; printf "\nEnter para fechar"; read -r _' ;;
 esac
 
 # Calculate actual space used by /home directory (1 fork, unavoidable).
