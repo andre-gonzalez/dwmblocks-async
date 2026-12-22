@@ -24,7 +24,7 @@ case "$BLOCK_BUTTON" in
 	fi
 	;;
 3)
-	qutebrowser "https://www.google.com/finance/quote/$CURRENCY1-$CURRENCY2" &
+	"$HOME/.scripts/web-pessoal" "https://www.google.com/finance/quote/$CURRENCY1-$CURRENCY2" &
 	;;
 esac
 
