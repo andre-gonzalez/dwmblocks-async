@@ -38,7 +38,7 @@ int main(void)
 	const char *btn = getenv("BLOCK_BUTTON");
 	if (btn) {
 		switch (btn[0]) {
-		case '1': system("st -e tmux new-session -A -s btop_memory btop -p 4"); break;
+		case '1': system("${TERMINAL:-st} -e tmux new-session -A -s btop_memory btop -p 4"); break;
 		case '3': system("notify-send 'Top Memory Processes' \"$(ps axo pid,comm,%mem --sort=-%mem | head -n 6)\""); break;
 		}
 	}
