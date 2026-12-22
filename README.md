@@ -98,6 +98,13 @@ process on startup. One way is to add the following to `~/.xinitrc`:
 dwmblocks &
 ```
 
+By default, `dwmblocks` writes the status to the name of the X root window. Two
+options write it to the standard output instead, and do not need an X server:
+
+- `-0` ends each status with a zero byte. A Wayland bar, such as my build of
+  `dwl`, starts `dwmblocks -0` and reads the status from a pipe.
+- `-d` ends each status with a newline, to debug the blocks in a terminal.
+
 ### Modifying the blocks
 
 You can define your status bar blocks in `config.h`:

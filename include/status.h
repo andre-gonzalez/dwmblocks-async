@@ -4,6 +4,7 @@
 #include <stdbool.h>
 
 #include "block.h"
+#include "cli.h"
 #include "config.h"
 #include "main.h"
 #include "util.h"
@@ -25,7 +26,7 @@ typedef struct {
 
 status status_new(const block* const blocks, const unsigned short block_count);
 bool status_update(status* const status);
-int status_write(const status* const status, const bool is_debug_mode,
+int status_write(const status* const status, const output_mode output,
                  x11_connection* const connection);
 
 #endif  // STATUS_H
