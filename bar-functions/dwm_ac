@@ -1,0 +1,42 @@
+#!/bin/sh
+
+# A dwmblocks function to show the state of the Midea air conditioners, for
+# example "❄ off 24.8→24 50%  bed off": room temperature, target, and "eco"
+# (AI ECOMaster) or the power limit. A "?" after the name means that the state
+# is more than 10 minutes old.
+#
+# Reads only the cache of the midea-ac CLI, never the network. midea-ac sends
+# signal 18 after each update of the cache; the interval is there for the "?".
+
+# Dependencies: jq, midea-ac (writes the cache; the clicks run it)
+
+# Handle click actions. In the background: midea-ac signals the bar when it is done.
+case "$BLOCK_BUTTON" in
+	1) midea-ac status >/dev/null 2>&1 & ;;
+	3) midea-ac >/dev/null 2>&1 & ;;
+esac
+
+# One file per air conditioner, NAME.json
+set -- "${XDG_CACHE_HOME:-$HOME/.cache}"/midea-ac/*.json
+[ -e "$1" ] || exit 0
+
+# "+ 0" prints 24.0 as 24
+jq -rn '
+	[inputs
+	| (input_filename | sub(".*/"; "") | .[:3]) as $name
+	| (if now - (.updated // 0) > 600 then "?" else "" end) as $old
+	| .last_state
+	| select(.)
+	| [
+		$name + $old,
+		if .power then
+			(if .indoor then .indoor + 0 | tostring else "?" end)
+			+ (if .mode == "fan" then "" else "→\(.target + 0)" end),
+			(if .mode == "cool" then empty else .mode end),
+			(if .ieco then "eco" else empty end),
+			(if .power_limit == 100 then empty else "\(.power_limit)%" end)
+		else "off" end
+	]
+	| join(" ")]
+	| if . == [] then empty else "❄ " + join("  ") end
+' "$@"

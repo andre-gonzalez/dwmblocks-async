@@ -42,7 +42,8 @@ BAR_NAMES := $(BAR_PLAIN) $(BAR_SDBUS)
 
 # Shell-only bar scripts (no C replacement)
 BAR_SHELL := dwm_currency dwm_vpn dwm_ufw dwm_storage dwm_packages \
-             dwm_battery dwm_bluetooth dwm_pulse dwm_backlight dwm_date
+             dwm_battery dwm_bluetooth dwm_pulse dwm_backlight dwm_date \
+             dwm_ac
 
 # Prettify output
 PRINTF := @printf "%-8s %s\n"
