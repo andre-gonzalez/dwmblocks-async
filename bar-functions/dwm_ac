@@ -1,7 +1,8 @@
 #!/bin/sh
 
 # A dwmblocks function to show the Midea air conditioners that are on, for
-# example "❄ 󰍹 25→24": icon of the room, room temperature, target. Prints
+# example "❄ 󰍹 27→24": icon of the room, room temperature, target. Shows only
+# the room temperature when the target is at most 0.5 away from it. Prints
 # nothing when all of them are off. A "?" at the end means that the state is
 # more than 10 minutes old. A left click shows all the details.
 #
@@ -33,9 +34,11 @@ jq -rn --arg icons "$AC_ICONS" '
 	| (if now - (.updated // 0) > 600 then "?" else "" end) as $old
 	| .last_state
 	| select(.power)
+	| (.indoor | if . then round else null end) as $room
+	| (.target + 0) as $target
 	| ($icon[$name] // $name[:3]) + " "
-		+ (if .indoor then .indoor | round | tostring else "" end)
-		+ (if .mode == "fan" then "" else "→\(.target + 0)" end)
+		+ (if $room then $room | tostring else "" end)
+		+ (if .mode == "fan" or ($room and ($room - $target | fabs) <= 0.5) then "" else "→\($target)" end)
 		+ $old]
 	| if . == [] then empty else "❄ " + join("  ") end
 ' "$@"
