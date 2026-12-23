@@ -1,14 +1,19 @@
 #!/bin/sh
 
-# A dwmblocks function to show the state of the Midea air conditioners, for
-# example "❄ off 24.8→24 50%  bed off": room temperature, target, and "eco"
-# (AI ECOMaster) or the power limit. A "?" after the name means that the state
-# is more than 10 minutes old.
+# A dwmblocks function to show the Midea air conditioners that are on, for
+# example "❄ 󰍹 25→24": icon of the room, room temperature, target. Prints
+# nothing when all of them are off. A "?" at the end means that the state is
+# more than 10 minutes old. A left click shows all the details.
 #
 # Reads only the cache of the midea-ac CLI, never the network. midea-ac sends
 # signal 18 after each update of the cache; the interval is there for the "?".
 
 # Dependencies: jq, midea-ac (writes the cache; the clicks run it)
+
+# AC_ICONS, see dwm_ac.conf.example
+conf="${XDG_CONFIG_HOME:-$HOME/.config}/dwmblocks/dwm_ac.conf"
+# shellcheck source=/dev/null
+[ -r "$conf" ] && . "$conf"
 
 # Handle click actions. In the background: midea-ac signals the bar when it is done.
 case "$BLOCK_BUTTON" in
@@ -21,22 +26,16 @@ set -- "${XDG_CACHE_HOME:-$HOME/.cache}"/midea-ac/*.json
 [ -e "$1" ] || exit 0
 
 # "+ 0" prints 24.0 as 24
-jq -rn '
-	[inputs
-	| (input_filename | sub(".*/"; "") | .[:3]) as $name
+jq -rn --arg icons "$AC_ICONS" '
+	($icons | [scan("([^\\s=]+)=(\\S+)") | {(.[0]): .[1]}] | add // {}) as $icon
+	| [inputs
+	| (input_filename | sub(".*/"; "") | rtrimstr(".json")) as $name
 	| (if now - (.updated // 0) > 600 then "?" else "" end) as $old
 	| .last_state
-	| select(.)
-	| [
-		$name + $old,
-		if .power then
-			(if .indoor then .indoor + 0 | tostring else "?" end)
-			+ (if .mode == "fan" then "" else "→\(.target + 0)" end),
-			(if .mode == "cool" then empty else .mode end),
-			(if .ieco then "eco" else empty end),
-			(if .power_limit == 100 then empty else "\(.power_limit)%" end)
-		else "off" end
-	]
-	| join(" ")]
+	| select(.power)
+	| ($icon[$name] // $name[:3]) + " "
+		+ (if .indoor then .indoor | round | tostring else "" end)
+		+ (if .mode == "fan" then "" else "→\(.target + 0)" end)
+		+ $old]
 	| if . == [] then empty else "❄ " + join("  ") end
 ' "$@"

@@ -1,0 +1,4 @@
+# Copy to ${XDG_CONFIG_HOME:-$HOME/.config}/dwmblocks/dwm_ac.conf
+# One NAME=ICON per air conditioner, with the names of midea-ac. Without an
+# icon, the block shows the first 3 letters of the name.
+AC_ICONS="office=󰍹 bedroom=󰋣"
