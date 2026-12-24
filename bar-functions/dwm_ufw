@@ -1,16 +1,21 @@
 #!/bin/sh
 
-# A dwm_bar function that shows UFW firewall status
+# A dwm_bar function that shows a warning when the firewall is off
 # Joe Standring <git@joestandring.com>
 # GNU GPLv3
 
 # Read /etc/ufw/ufw.conf directly (zero forks, no sudo)
-while IFS='=' read -r key val; do
-	case "$key" in
-		ENABLED)
-			[ "$val" = "yes" ] && exit 0
-			echo "UFW "
-			exit 0
-			;;
-	esac
-done < /etc/ufw/ufw.conf
+if [ -r /etc/ufw/ufw.conf ]; then
+	while IFS='=' read -r key val; do
+		case "$key" in
+			ENABLED)
+				[ "$val" = "yes" ] || echo "UFW "
+				exit 0
+				;;
+		esac
+	done < /etc/ufw/ufw.conf
+	exit 0
+fi
+
+# No ufw (for example on NixOS). `is-active` is true if one of the units is active.
+systemctl --quiet is-active nftables firewall 2>/dev/null || echo "FW "
