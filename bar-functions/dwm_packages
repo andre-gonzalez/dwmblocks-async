@@ -36,10 +36,10 @@ updates=""
 [ "$cupd" -gt 150 ] && updates=" $cupd"
 printf "%s\n" "$indicator${indicator:+${updates:+ }}$updates"
 
-# Skip downloading updates on metered connections or on "Lopes" Wi-Fi
-network=$(iwctl station wlan0 show | grep -Po 'Connected network \K.*' | awk '{$1=$1;print}')
-metered=$(networkctl status | grep -c 'metered')
-
+# Switched off: pre-download the updates, but not on metered connections or on "Lopes" Wi-Fi
+# network=$(iwctl station wlan0 show | grep -Po 'Connected network \K.*' | awk '{$1=$1;print}')
+# metered=$(networkctl status | grep -c 'metered')
+#
 # if [ "$network" != "Lopes" ] && [ "$metered" -eq 0 ]; then
 # 	# Pre-download pending repo upgrades into the package cache (no install)
 # 	yay -Syuw --noconfirm >/dev/null 2>&1
