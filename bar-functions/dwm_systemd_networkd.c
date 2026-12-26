@@ -220,7 +220,7 @@ static void handle_click(const char *btn)
 {
 	switch (btn[0]) {
 	case '1':
-		system("st -e tmux new-session -A -s iwctl iwctl");
+		system("${TERMINAL:-st} -e tmux new-session -A -s iwctl iwctl");
 		break;
 	case '3': {
 		char ssid[IW_ESSID_MAX_SIZE + 1] = "";

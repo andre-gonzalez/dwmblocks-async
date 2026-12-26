@@ -40,7 +40,7 @@ int main(void)
 	const char *btn = getenv("BLOCK_BUTTON");
 	if (btn) {
 		switch (btn[0]) {
-		case '1': system("st -e tmux new-session -A -s btop_cpu btop -p 1 &"); return 0;
+		case '1': system("${TERMINAL:-st} -e tmux new-session -A -s btop_cpu btop -p 1 &"); return 0;
 		case '3': system("notify-send 'Top CPU Processes' \"$(ps axo pid,comm,%cpu --sort=-%cpu | head -n 6)\""); return 0;
 		}
 	}

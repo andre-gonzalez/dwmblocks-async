@@ -8,7 +8,7 @@
 WLAN="wlan0"
 
 case "$BLOCK_BUTTON" in
-	1) st -e tmux new-session -A -s iwctl iwctl ;;
+	1) ${TERMINAL:-st} -e tmux new-session -A -s iwctl iwctl ;;
 	3)
 		IW_OUT=$(iw dev "$WLAN" link 2>/dev/null)
 		network=""

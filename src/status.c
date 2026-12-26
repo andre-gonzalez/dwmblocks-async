@@ -63,11 +63,15 @@ bool status_update(status *const status) {
     return has_status_changed(status);
 }
 
-int status_write(const status *const status, const bool is_debug_mode,
+int status_write(const status *const status, const output_mode output,
                  x11_connection *const connection) {
-    if (is_debug_mode) {
-        (void)printf("%s\n", status->current);
-        return 0;
+    if (output != OUTPUT_X11) {
+        // A block with signal 10 puts a newline in the status, so a bar needs
+        // another terminator.
+        const char terminator = output == OUTPUT_NUL ? '\0' : '\n';
+        // Flush, because stdout is a pipe when a bar reads it.
+        return printf("%s%c", status->current, terminator) < 0 ||
+               fflush(stdout) != 0;
     }
 
     if (x11_set_root_name(connection, status->current) != 0) {

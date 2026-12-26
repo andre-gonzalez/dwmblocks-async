@@ -2,8 +2,8 @@
 
 # Handle click actions
 case "$BLOCK_BUTTON" in
-1) st -e tmux new-session -A -s update 'nice -n 19 ionice -c 3 yay -Syyu --askremovemake --noconfirm' ;;
-3) st -e tmux new-session -A -s packages 'fpf -U' ;;
+1) ${TERMINAL:-st} -e tmux new-session -A -s update 'nice -n 19 ionice -c 3 yay -Syyu --askremovemake --noconfirm' ;;
+3) ${TERMINAL:-st} -e tmux new-session -A -s packages 'fpf -U' ;;
 esac
 
 # Drop-in replacement for pacman-contrib's `checkupdates`: sync a private temp
