@@ -77,7 +77,7 @@ static int refresh_callback(block *const blocks,
 }
 
 static int event_loop(block *const blocks, const unsigned short block_count,
-                      const bool is_debug_mode,
+                      const output_mode output,
                       x11_connection *const connection,
                       signal_handler *const signal_handler) {
     timer timer = timer_new(blocks, block_count);
@@ -109,7 +109,7 @@ static int event_loop(block *const blocks, const unsigned short block_count,
 
         const bool has_status_changed = status_update(&status);
         if (has_status_changed &&
-            status_write(&status, is_debug_mode, connection) != 0) {
+            status_write(&status, output, connection) != 0) {
             return 1;
         }
     }
@@ -123,9 +123,12 @@ int main(const int argc, const char *const argv[]) {
         return 1;
     }
 
-    x11_connection *const connection = x11_connection_open();
-    if (connection == NULL) {
-        return 1;
+    x11_connection *connection = NULL;
+    if (cli_args.output == OUTPUT_X11) {
+        connection = x11_connection_open();
+        if (connection == NULL) {
+            return 1;
+        }
     }
 
 #define BLOCK(icon, command, interval, signal) \
@@ -147,7 +150,7 @@ int main(const int argc, const char *const argv[]) {
         goto deinit_blocks;
     }
 
-    if (event_loop(blocks, block_count, cli_args.is_debug_mode, connection,
+    if (event_loop(blocks, block_count, cli_args.output, connection,
                    &signal_handler) != 0) {
         status = 1;
     }
@@ -162,7 +165,9 @@ deinit_blocks:
     }
 
 x11_close:
-    x11_connection_close(connection);
+    if (connection != NULL) {
+        x11_connection_close(connection);
+    }
 
     return status;
 }

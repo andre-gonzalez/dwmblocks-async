@@ -5,7 +5,7 @@
 # GNU GPLv3
 
 case "$BLOCK_BUTTON" in
-	1) st -e tmux new-session -A -s btop_memory btop -p 4 ;;
+	1) ${TERMINAL:-st} -e tmux new-session -A -s btop_memory btop -p 4 ;;
 	3) notify-send "Top Memory Processes" "$(ps axo pid,comm,%mem --sort=-%mem | head -n 6)" ;;
 esac
 
